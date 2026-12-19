@@ -2,7 +2,7 @@
 
 # ---- Build stage ----
 # Pinned base image: Node.js 20 (slim), digest pinned 2024-06-01
-FROM node:20-slim@sha256:2f0e9c1b8a7d6e5f4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5 AS build
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS build
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -24,7 +24,7 @@ RUN pnpm prune --prod
 
 # ---- Runtime stage ----
 # Pinned base image: Node.js 20 (slim), digest pinned 2024-06-01
-FROM node:20-slim@sha256:2f0e9c1b8a7d6e5f4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5 AS runtime
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS runtime
 
 ENV NODE_ENV=production
 ENV PORT=3000
