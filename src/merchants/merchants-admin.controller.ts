@@ -24,6 +24,16 @@ export class MerchantsAdminController {
 
   @Get('kyc/pending') pendingKyc() { return this.merchantsService.listPendingKyc(); }
 
+  /** Business-name change requests flagged for admin review (#1233). */
+  @Get('business-name-changes/pending')
+  @ApiOperation({ summary: 'List pending business name change requests' })
+  @ApiResponse({ status: 200, description: 'Pending business name change requests' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Admin only' })
+  pendingBusinessNameChanges() {
+    return this.merchantsService.listPendingBusinessNameChanges();
+  }
+
   @Patch(':id/kyc') reviewKyc(@Param('id') id: string, @Body('status') status: KycStatus) {
     return this.merchantsService.reviewKyc(id, status);
   }
