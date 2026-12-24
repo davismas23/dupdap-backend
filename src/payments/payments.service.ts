@@ -232,6 +232,7 @@ export class PaymentsService {
   }
 
   private async applyConfirmation(payment: Payment, customerWalletAddress: string, txHash?: string): Promise<Payment> {
+    this.aml?.assertAddressAllowed(customerWalletAddress);
     const previous = payment.status;
     payment.status = PaymentStatus.CONFIRMED;
     payment.customerWalletAddress = customerWalletAddress;
@@ -370,6 +371,11 @@ export class PaymentsService {
     payment.refundedAt = new Date();
 
     const saved = await this.paymentsRepo.save(payment);
+    try {
+      await this.aml?.checkRefund(saved);
+    } catch (err) {
+      this.logger.error(`AML refund check failed for payment ${saved.id}: ${(err as Error).message}`);
+    }
     await this.recordEvent(payment.id, PaymentEventType.REFUNDED, previousStatus, payment.status, merchantId, { refundAmountUsd: refundAmount.toFixed(6) });
 
     await this.webhooks.dispatch(payment.merchantId, 'payment.refunded', {
